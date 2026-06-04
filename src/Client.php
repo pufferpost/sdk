@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Mailer\Sdk;
+
+use Mailer\Sdk\Exception\ApiException;
+use Mailer\Sdk\Exception\TransportException;
+use Symfony\Component\HttpClient\HttpClient;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
+/**
+ * A typed client for the transactional email API (ADR-0037). Bearer-authenticated; every error
+ * status is mapped to a dedicated {@see ApiException} subclass, and network failures to a
+ * {@see TransportException}. Inject any PSR-friendly Symfony HttpClient (e.g. MockHttpClient in
+ * tests); one is created by default.
+ */
+final class Client
+{
+    private const DEFAULT_BASE_URL = 'https://api.mailer.eu';
+
+    private readonly HttpClientInterface $httpClient;
+    private readonly string $baseUrl;
+
+    public function __construct(
+        private readonly string $apiKey,
+        string $baseUrl = self::DEFAULT_BASE_URL,
+        ?HttpClientInterface $httpClient = null,
+    ) {
+        $this->baseUrl = rtrim($baseUrl, '/');
+        $this->httpClient = $httpClient ?? HttpClient::create();
+    }
+
+    public function send(Email $email, ?string $idempotencyKey = null): SendResult
+    {
+        $headers = ['Content-Type' => 'application/json'];
+        if (null !== $idempotencyKey) {
+            $headers['Idempotency-Key'] = $idempotencyKey;
+        }
+
+        return SendResult::fromArray($this->request('POST', '/v1/messages', $headers, $email->toArray()));
+    }
+
+    public function getMessage(string $id): Message
+    {
+        return Message::fromArray($this->request('GET', '/v1/messages/'.rawurlencode($id), [], null));
+    }
+
+    /**
+     * @param array<string, string>     $headers
+     * @param array<string, mixed>|null $body
+     *
+     * @return array<string, mixed>
+     */
+    private function request(string $method, string $path, array $headers, ?array $body): array
+    {
+        $options = ['headers' => $headers + ['Authorization' => 'Bearer '.$this->apiKey]];
+        if (null !== $body) {
+            $options['body'] = json_encode($body, \JSON_THROW_ON_ERROR);
+        }
+
+        try {
+            $response = $this->httpClient->request($method, $this->baseUrl.$path, $options);
+            $status = $response->getStatusCode();
+            $content = $response->getContent(false);
+        } catch (TransportExceptionInterface $e) {
+            throw new TransportException('Failed to reach the mailer API: '.$e->getMessage(), 0, $e);
+        }
+
+        $decoded = json_decode($content, true);
+        $decoded = \is_array($decoded) ? $decoded : [];
+
+        if ($status >= 200 && $status < 300) {
+            return $decoded;
+        }
+
+        throw ApiException::fromResponse($status, $decoded);
+    }
+}

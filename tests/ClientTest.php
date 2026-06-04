@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Mailer\Sdk\Tests;
+
+use Mailer\Sdk\Client;
+use Mailer\Sdk\Email;
+use Mailer\Sdk\Exception\ApiException;
+use Mailer\Sdk\Exception\AuthenticationException;
+use Mailer\Sdk\Exception\RateLimitException;
+use Mailer\Sdk\Exception\TransportException;
+use Mailer\Sdk\Exception\ValidationException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpClient\Exception\TransportException as SymfonyTransportException;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
+
+final class ClientTest extends TestCase
+{
+    /** @var array{method: string, url: string, options: array<string, mixed>} */
+    private array $captured;
+
+    private function client(MockResponse $response): Client
+    {
+        $http = new MockHttpClient(function (string $method, string $url, array $options) use ($response): MockResponse {
+            $this->captured = ['method' => $method, 'url' => $url, 'options' => $options];
+
+            return $response;
+        });
+
+        return new Client('key_test_abc', 'https://api.test/', $http);
+    }
+
+    private function email(): Email
+    {
+        return Email::fromTemplate('no-reply@acme.com', 'jane@example.com', 'welcome', ['name' => 'Jane']);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function sentHeaders(): array
+    {
+        $headers = $this->captured['options']['headers'] ?? [];
+        self::assertIsArray($headers);
+
+        return array_values(array_map(strval(...), $headers));
+    }
+
+    public function testSendPostsTheTemplatePayloadWithAuth(): void
+    {
+        $client = $this->client(new MockResponse((string) json_encode(['id' => 'msg_1', 'status' => 'accepted']), ['http_code' => 202]));
+
+        $result = $client->send($this->email());
+
+        self::assertSame('msg_1', $result->id);
+        self::assertSame('accepted', $result->status);
+        self::assertSame('POST', $this->captured['method']);
+        self::assertSame('https://api.test/v1/messages', $this->captured['url']);
+        self::assertContains('Authorization: Bearer key_test_abc', $this->sentHeaders());
+
+        $body = json_decode((string) $this->captured['options']['body'], true);
+        self::assertSame(
+            ['from' => 'no-reply@acme.com', 'to' => 'jane@example.com', 'template' => 'welcome', 'data' => ['name' => 'Jane']],
+            $body,
+        );
+    }
+
+    public function testSendIncludesTheIdempotencyKeyWhenGiven(): void
+    {
+        $client = $this->client(new MockResponse((string) json_encode(['id' => 'msg_1', 'status' => 'accepted']), ['http_code' => 202]));
+
+        $client->send($this->email(), 'order-1234');
+
+        self::assertContains('Idempotency-Key: order-1234', $this->sentHeaders());
+    }
+
+    public function testSendOmitsTheIdempotencyKeyByDefault(): void
+    {
+        $client = $this->client(new MockResponse((string) json_encode(['id' => 'msg_1', 'status' => 'accepted']), ['http_code' => 202]));
+
+        $client->send($this->email());
+
+        foreach ($this->sentHeaders() as $header) {
+            self::assertStringStartsNotWith('Idempotency-Key:', $header);
+        }
+    }
+
+    public function testGetMessageParsesTheResponse(): void
+    {
+        $client = $this->client(new MockResponse((string) json_encode([
+            'id' => 'msg_42',
+            'status' => 'delivered',
+            'to' => 'jane@example.com',
+            'from' => 'no-reply@acme.com',
+            'subject' => 'Welcome',
+            'tags' => ['onboarding'],
+            'created_at' => '2026-06-04T10:00:00+00:00',
+            'updated_at' => '2026-06-04T10:05:00+00:00',
+        ]), ['http_code' => 200]));
+
+        $message = $client->getMessage('msg_42');
+
+        self::assertSame('GET', $this->captured['method']);
+        self::assertSame('https://api.test/v1/messages/msg_42', $this->captured['url']);
+        self::assertSame('msg_42', $message->id);
+        self::assertSame('delivered', $message->status);
+        self::assertSame('Welcome', $message->subject);
+        self::assertSame(['onboarding'], $message->tags);
+    }
+
+    #[DataProvider('errorStatuses')]
+    public function testMapsErrorStatusesToExceptions(int $status, string $expectedClass): void
+    {
+        $client = $this->client(new MockResponse(
+            (string) json_encode(['error' => ['code' => 'boom', 'message' => 'It broke.', 'request_id' => 'req_9']]),
+            ['http_code' => $status],
+        ));
+
+        try {
+            $client->send($this->email());
+            self::fail('Expected an ApiException.');
+        } catch (ApiException $e) {
+            self::assertInstanceOf($expectedClass, $e);
+            self::assertSame($status, $e->statusCode);
+            self::assertSame('boom', $e->errorCode);
+            self::assertSame('It broke.', $e->getMessage());
+            self::assertSame('req_9', $e->requestId);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{int, class-string}>
+     */
+    public static function errorStatuses(): iterable
+    {
+        yield 'unauthorized' => [401, AuthenticationException::class];
+        yield 'validation' => [422, ValidationException::class];
+        yield 'rate limited' => [429, RateLimitException::class];
+        yield 'server error' => [500, ApiException::class];
+    }
+
+    public function testWrapsTransportFailures(): void
+    {
+        $http = new MockHttpClient(static function (): MockResponse {
+            throw new SymfonyTransportException('connection reset');
+        });
+        $client = new Client('key_test_abc', 'https://api.test', $http);
+
+        $this->expectException(TransportException::class);
+        $client->send($this->email());
+    }
+}

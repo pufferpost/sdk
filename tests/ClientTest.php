@@ -63,7 +63,7 @@ final class ClientTest extends TestCase
 
         $body = json_decode((string) $this->captured['options']['body'], true);
         self::assertSame(
-            ['from' => 'no-reply@acme.com', 'to' => 'jane@example.com', 'template' => 'welcome', 'data' => ['name' => 'Jane']],
+            ['from' => 'no-reply@acme.com', 'to' => 'jane@example.com', 'template' => 'welcome', 'data' => ['name' => 'Jane'], 'metadata' => []],
             $body,
         );
     }

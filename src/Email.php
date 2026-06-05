@@ -5,22 +5,29 @@ declare(strict_types=1);
 namespace Mailer\Sdk;
 
 /**
- * A transactional email to send through the template path of POST /v1/messages: a verified
- * `from` sender, a recipient, a template slug, the JSON `data` that renders it, and optional
- * `metadata` — opaque key/values echoed back on the message + its webhook events.
+ * A transactional email for POST /v1/messages. Reference the template by `templateId` (the stable
+ * `tpl_…` id) or `template` (the slug); `data` renders it. Optional: `metadata` (opaque key/values
+ * echoed back), `replyTo`, `cc`, an `unsubscribeGroup`, and per-send `locale` / `timezone`.
  */
 final readonly class Email
 {
     /**
      * @param array<string, mixed>  $data
      * @param array<string, string> $metadata
+     * @param list<string>          $cc
      */
     public function __construct(
         public string $from,
         public string $to,
-        public string $template,
+        public ?string $template = null,
         public array $data = [],
         public array $metadata = [],
+        public ?string $templateId = null,
+        public ?string $replyTo = null,
+        public array $cc = [],
+        public ?string $unsubscribeGroup = null,
+        public ?string $locale = null,
+        public ?string $timezone = null,
     ) {
     }
 
@@ -34,16 +41,44 @@ final readonly class Email
     }
 
     /**
-     * @return array{from: string, to: string, template: string, data: array<string, mixed>, metadata: array<string, string>}
+     * @param array<string, mixed>  $data
+     * @param array<string, string> $metadata
+     */
+    public static function fromTemplateId(string $from, string $to, string $templateId, array $data = [], array $metadata = []): self
+    {
+        return new self($from, $to, null, $data, $metadata, $templateId);
+    }
+
+    /**
+     * @return array<string, mixed>
      */
     public function toArray(): array
     {
-        return [
-            'from' => $this->from,
-            'to' => $this->to,
-            'template' => $this->template,
-            'data' => $this->data,
-            'metadata' => $this->metadata,
-        ];
+        $payload = ['from' => $this->from, 'to' => $this->to];
+        if (null !== $this->template) {
+            $payload['template'] = $this->template;
+        }
+        if (null !== $this->templateId) {
+            $payload['templateId'] = $this->templateId;
+        }
+        $payload['data'] = $this->data;
+        $payload['metadata'] = $this->metadata;
+        if (null !== $this->replyTo) {
+            $payload['replyTo'] = $this->replyTo;
+        }
+        if ([] !== $this->cc) {
+            $payload['cc'] = $this->cc;
+        }
+        if (null !== $this->unsubscribeGroup) {
+            $payload['unsubscribeGroup'] = $this->unsubscribeGroup;
+        }
+        if (null !== $this->locale) {
+            $payload['locale'] = $this->locale;
+        }
+        if (null !== $this->timezone) {
+            $payload['timezone'] = $this->timezone;
+        }
+
+        return $payload;
     }
 }

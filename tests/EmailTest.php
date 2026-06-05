@@ -27,4 +27,55 @@ final class EmailTest extends TestCase
         self::assertSame([], $email->metadata);
         self::assertSame('welcome', $email->template);
     }
+
+    public function testSendsByTemplateId(): void
+    {
+        $email = Email::fromTemplateId('a@x.com', 'b@y.com', 'tpl_123', ['k' => 'v']);
+
+        self::assertSame(
+            ['from' => 'a@x.com', 'to' => 'b@y.com', 'templateId' => 'tpl_123', 'data' => ['k' => 'v'], 'metadata' => []],
+            $email->toArray(),
+        );
+        // The slug key is absent when sending by id (the API needs exactly one).
+        self::assertArrayNotHasKey('template', $email->toArray());
+    }
+
+    public function testOptionalFieldsAreOmittedUntilSet(): void
+    {
+        // The contract: optional fields never appear in the payload unless provided.
+        $bare = Email::fromTemplate('a@x.com', 'b@y.com', 'welcome')->toArray();
+
+        foreach (['replyTo', 'cc', 'unsubscribeGroup', 'locale', 'timezone', 'templateId'] as $key) {
+            self::assertArrayNotHasKey($key, $bare);
+        }
+    }
+
+    public function testCarriesEveryOptionalFieldUnderTheApiKeyNames(): void
+    {
+        $email = new Email(
+            from: 'a@x.com',
+            to: 'b@y.com',
+            template: 'welcome',
+            data: ['k' => 'v'],
+            metadata: ['order_id' => 'o_9'],
+            replyTo: 'support@x.com',
+            cc: ['ops@x.com'],
+            unsubscribeGroup: 'receipts',
+            locale: 'nl',
+            timezone: 'Europe/Amsterdam',
+        );
+
+        self::assertSame([
+            'from' => 'a@x.com',
+            'to' => 'b@y.com',
+            'template' => 'welcome',
+            'data' => ['k' => 'v'],
+            'metadata' => ['order_id' => 'o_9'],
+            'replyTo' => 'support@x.com',
+            'cc' => ['ops@x.com'],
+            'unsubscribeGroup' => 'receipts',
+            'locale' => 'nl',
+            'timezone' => 'Europe/Amsterdam',
+        ], $email->toArray());
+    }
 }

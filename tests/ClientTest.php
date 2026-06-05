@@ -152,4 +152,44 @@ final class ClientTest extends TestCase
         $this->expectException(TransportException::class);
         $client->send($this->email());
     }
+
+    public function testSendBatchPostsAllMessagesAndParsesPerItemResults(): void
+    {
+        $client = $this->client(new MockResponse((string) json_encode(['data' => [
+            ['index' => 0, 'status' => 'accepted', 'id' => 'msg_1'],
+            ['index' => 1, 'status' => 'error', 'error' => ['code' => 'sender_not_available', 'message' => 'No active sender.']],
+        ]]), ['http_code' => 200]));
+
+        $result = $client->sendBatch([$this->email(), $this->email()]);
+
+        self::assertSame('POST', $this->captured['method']);
+        self::assertSame('https://api.test/v1/messages/batch', $this->captured['url']);
+        self::assertCount(2, $result->results);
+
+        $accepted = $result->results[0];
+        self::assertTrue($accepted->accepted);
+        self::assertSame('msg_1', $accepted->id);
+        self::assertNull($accepted->errorCode);
+
+        $rejected = $result->results[1];
+        self::assertFalse($rejected->accepted);
+        self::assertSame(1, $rejected->index);
+        self::assertNull($rejected->id);
+        self::assertSame('sender_not_available', $rejected->errorCode);
+        self::assertSame('No active sender.', $rejected->errorMessage);
+    }
+
+    public function testSendBatchSendsAMessagesEnvelope(): void
+    {
+        $client = $this->client(new MockResponse((string) json_encode(['data' => []]), ['http_code' => 200]));
+
+        $client->sendBatch([$this->email()]);
+
+        $body = $this->captured['options']['body'] ?? null;
+        self::assertIsString($body);
+        $decoded = json_decode($body, true);
+        self::assertIsArray($decoded);
+        self::assertIsArray($decoded['messages']);
+        self::assertCount(1, $decoded['messages']);
+    }
 }

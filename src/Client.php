@@ -42,6 +42,19 @@ final class Client
         return SendResult::fromArray($this->request('POST', '/v1/messages', $headers, $email->toArray()));
     }
 
+    /**
+     * Send up to 100 messages in one call (ADR-0031). Each is accepted or rejected independently;
+     * the returned {@see BatchResult} carries a per-item outcome.
+     *
+     * @param list<Email> $emails
+     */
+    public function sendBatch(array $emails): BatchResult
+    {
+        $messages = array_map(static fn (Email $email): array => $email->toArray(), $emails);
+
+        return BatchResult::fromArray($this->request('POST', '/v1/messages/batch', ['Content-Type' => 'application/json'], ['messages' => $messages]));
+    }
+
     public function getMessage(string $id): Message
     {
         return Message::fromArray($this->request('GET', '/v1/messages/'.rawurlencode($id), [], null));

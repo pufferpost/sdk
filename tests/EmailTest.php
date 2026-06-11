@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk\Tests;
+namespace PufferPost\Sdk\Tests;
 
-use Mailer\Sdk\Email;
+use PufferPost\Sdk\Email;
 use PHPUnit\Framework\TestCase;
 
 final class EmailTest extends TestCase

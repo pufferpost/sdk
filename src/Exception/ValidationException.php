@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk\Exception;
+namespace PufferPost\Sdk\Exception;
 
 /**
  * The request was well-formed but rejected by validation or a business rule (HTTP 422).

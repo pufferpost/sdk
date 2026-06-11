@@ -1,5 +1,5 @@
 {
-    "name": "jeroenmoonen/mailer-php",
+    "name": "pufferpost/sdk",
     "description": "Framework-agnostic PHP SDK for the EU-first transactional email API (ADR-0037).",
     "type": "library",
     "keywords": ["email", "transactional", "api", "sdk", "eu"],
@@ -14,12 +14,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Mailer\\Sdk\\": "src/"
+            "PufferPost\\Sdk\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Mailer\\Sdk\\Tests\\": "tests/"
+            "PufferPost\\Sdk\\Tests\\": "tests/"
         }
     },
     "minimum-stability": "stable",

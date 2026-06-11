@@ -5,7 +5,7 @@ Framework-agnostic PHP SDK for the EU-first transactional email API (ADR-0037). 
 ## Install
 
 ```bash
-composer require jeroenmoonen/mailer-php
+composer require pufferpost/sdk
 ```
 
 ## Send a templated email

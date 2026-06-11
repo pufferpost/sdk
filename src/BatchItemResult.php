@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk;
+namespace PufferPost\Sdk;
 
 /**
  * The outcome of one message in a batch send: accepted with its id, or rejected with a stable

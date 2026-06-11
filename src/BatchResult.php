@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk;
+namespace PufferPost\Sdk;
 
 /**
  * The result of a batch send (ADR-0031): one {@see BatchItemResult} per submitted message, in

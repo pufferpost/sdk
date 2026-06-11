@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk\Tests;
+namespace PufferPost\Sdk\Tests;
 
-use Mailer\Sdk\Client;
-use Mailer\Sdk\Email;
-use Mailer\Sdk\Exception\ApiException;
-use Mailer\Sdk\Exception\AuthenticationException;
-use Mailer\Sdk\Exception\RateLimitException;
-use Mailer\Sdk\Exception\TransportException;
-use Mailer\Sdk\Exception\ValidationException;
+use PufferPost\Sdk\Client;
+use PufferPost\Sdk\Email;
+use PufferPost\Sdk\Exception\ApiException;
+use PufferPost\Sdk\Exception\AuthenticationException;
+use PufferPost\Sdk\Exception\RateLimitException;
+use PufferPost\Sdk\Exception\TransportException;
+use PufferPost\Sdk\Exception\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\Exception\TransportException as SymfonyTransportException;

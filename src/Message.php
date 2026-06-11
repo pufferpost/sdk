@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk;
+namespace PufferPost\Sdk;
 
 /**
  * A message as returned by GET /v1/messages/{id}. Mirrors the API's stable field names.

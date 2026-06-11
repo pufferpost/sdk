@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk\Exception;
+namespace PufferPost\Sdk\Exception;
 
 /**
  * A structured error returned by the API. Carries the stable error `code`, the HTTP status,

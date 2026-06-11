@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk;
+namespace PufferPost\Sdk;
 
 /**
  * The result of an accepted send: the new message id and its initial status (`accepted`).

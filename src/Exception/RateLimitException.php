@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk\Exception;
+namespace PufferPost\Sdk\Exception;
 
 /**
  * A request-rate or monthly-quota limit was hit (HTTP 429). Inspect the RateLimit-* response

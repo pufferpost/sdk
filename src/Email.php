@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk;
+namespace PufferPost\Sdk;
 
 /**
  * A transactional email for POST /v1/messages. Reference the template by `templateId` (the stable

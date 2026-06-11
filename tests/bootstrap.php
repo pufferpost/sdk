@@ -10,8 +10,8 @@ require dirname(__DIR__, 3).'/vendor/autoload.php';
 
 spl_autoload_register(static function (string $class): void {
     $prefixes = [
-        'Mailer\\Sdk\\Tests\\' => __DIR__,
-        'Mailer\\Sdk\\' => dirname(__DIR__).'/src',
+        'PufferPost\\Sdk\\Tests\\' => __DIR__,
+        'PufferPost\\Sdk\\' => dirname(__DIR__).'/src',
     ];
 
     foreach ($prefixes as $prefix => $baseDir) {

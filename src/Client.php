@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Mailer\Sdk;
+namespace PufferPost\Sdk;
 
-use Mailer\Sdk\Exception\ApiException;
-use Mailer\Sdk\Exception\TransportException;
+use PufferPost\Sdk\Exception\ApiException;
+use PufferPost\Sdk\Exception\TransportException;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;

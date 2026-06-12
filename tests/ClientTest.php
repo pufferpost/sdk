@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace PufferPost\Sdk\Tests;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 use PufferPost\Sdk\Client;
 use PufferPost\Sdk\Email;
 use PufferPost\Sdk\Exception\ApiException;
@@ -11,8 +13,6 @@ use PufferPost\Sdk\Exception\AuthenticationException;
 use PufferPost\Sdk\Exception\RateLimitException;
 use PufferPost\Sdk\Exception\TransportException;
 use PufferPost\Sdk\Exception\ValidationException;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\Exception\TransportException as SymfonyTransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace PufferPost\Sdk\Tests;
 
-use PufferPost\Sdk\Email;
 use PHPUnit\Framework\TestCase;
+use PufferPost\Sdk\Email;
 
 final class EmailTest extends TestCase
 {

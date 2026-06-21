@@ -11,21 +11,21 @@ final class EmailTest extends TestCase
 {
     public function testToArrayMapsEveryField(): void
     {
-        $email = new Email('a@x.com', 'b@y.com', 'welcome', ['k' => 'v'], ['order_id' => 'o_9']);
+        $email = new Email('a@x.com', 'b@y.com', 'tpl_123', ['k' => 'v'], ['order_id' => 'o_9']);
 
         self::assertSame(
-            ['from' => 'a@x.com', 'to' => 'b@y.com', 'template' => 'welcome', 'data' => ['k' => 'v'], 'metadata' => ['order_id' => 'o_9']],
+            ['from' => 'a@x.com', 'to' => 'b@y.com', 'templateId' => 'tpl_123', 'data' => ['k' => 'v'], 'metadata' => ['order_id' => 'o_9']],
             $email->toArray(),
         );
     }
 
-    public function testFromTemplateDefaultsDataAndMetadataToEmpty(): void
+    public function testFromTemplateIdDefaultsDataAndMetadataToEmpty(): void
     {
-        $email = Email::fromTemplate('a@x.com', 'b@y.com', 'welcome');
+        $email = Email::fromTemplateId('a@x.com', 'b@y.com', 'tpl_123');
 
         self::assertSame([], $email->data);
         self::assertSame([], $email->metadata);
-        self::assertSame('welcome', $email->template);
+        self::assertSame('tpl_123', $email->templateId);
     }
 
     public function testSendsByTemplateId(): void
@@ -36,14 +36,12 @@ final class EmailTest extends TestCase
             ['from' => 'a@x.com', 'to' => 'b@y.com', 'templateId' => 'tpl_123', 'data' => ['k' => 'v'], 'metadata' => []],
             $email->toArray(),
         );
-        // The slug key is absent when sending by id (the API needs exactly one).
-        self::assertArrayNotHasKey('template', $email->toArray());
     }
 
     public function testOptionalFieldsAreOmittedUntilSet(): void
     {
         // The contract: optional fields never appear in the payload unless provided.
-        $bare = Email::fromTemplate('a@x.com', 'b@y.com', 'welcome')->toArray();
+        $bare = (new Email('a@x.com', 'b@y.com'))->toArray();
 
         foreach (['replyTo', 'cc', 'unsubscribeGroup', 'locale', 'timezone', 'templateId'] as $key) {
             self::assertArrayNotHasKey($key, $bare);
@@ -55,7 +53,7 @@ final class EmailTest extends TestCase
         $email = new Email(
             from: 'a@x.com',
             to: 'b@y.com',
-            template: 'welcome',
+            templateId: 'tpl_123',
             data: ['k' => 'v'],
             metadata: ['order_id' => 'o_9'],
             replyTo: 'support@x.com',
@@ -68,7 +66,7 @@ final class EmailTest extends TestCase
         self::assertSame([
             'from' => 'a@x.com',
             'to' => 'b@y.com',
-            'template' => 'welcome',
+            'templateId' => 'tpl_123',
             'data' => ['k' => 'v'],
             'metadata' => ['order_id' => 'o_9'],
             'replyTo' => 'support@x.com',

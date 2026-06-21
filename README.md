@@ -16,10 +16,10 @@ use Mailer\Sdk\Email;
 
 $client = new Client('key_live_…');
 
-$result = $client->send(Email::fromTemplate(
+$result = $client->send(Email::fromTemplateId(
     from: 'no-reply@acme.com',
     to: 'jane@example.com',
-    template: 'welcome',
+    templateId: 'tpl_…',
     data: ['name' => 'Jane'],
 ));
 

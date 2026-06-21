@@ -35,7 +35,7 @@ final class ClientTest extends TestCase
 
     private function email(): Email
     {
-        return Email::fromTemplate('no-reply@acme.com', 'jane@example.com', 'welcome', ['name' => 'Jane']);
+        return Email::fromTemplateId('no-reply@acme.com', 'jane@example.com', 'tpl_welcome', ['name' => 'Jane']);
     }
 
     /**
@@ -63,7 +63,7 @@ final class ClientTest extends TestCase
 
         $body = json_decode((string) $this->captured['options']['body'], true);
         self::assertSame(
-            ['from' => 'no-reply@acme.com', 'to' => 'jane@example.com', 'template' => 'welcome', 'data' => ['name' => 'Jane'], 'metadata' => []],
+            ['from' => 'no-reply@acme.com', 'to' => 'jane@example.com', 'templateId' => 'tpl_welcome', 'data' => ['name' => 'Jane'], 'metadata' => []],
             $body,
         );
     }

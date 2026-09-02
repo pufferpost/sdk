@@ -59,6 +59,21 @@ final class ClientTest extends TestCase
         self::assertContains('X-Client-Version: '.Client::VERSION, $this->sentHeaders());
     }
 
+    public function testPrependsAnIntegrationMarkerToTheUserAgentWhenGiven(): void
+    {
+        $http = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
+            $this->captured = ['method' => $method, 'url' => $url, 'options' => $options];
+
+            return new MockResponse((string) json_encode(['id' => 'm', 'status' => 'accepted']), ['http_code' => 202]);
+        });
+        $client = new Client('key_test_abc', 'https://api.test', $http, integration: 'pufferpost-symfony/9.9.9');
+
+        $client->send($this->email());
+
+        self::assertContains('User-Agent: pufferpost-symfony/9.9.9 pufferpost-php/'.Client::VERSION, $this->sentHeaders());
+        self::assertContains('X-Client-Version: '.Client::VERSION, $this->sentHeaders());
+    }
+
     public function testSendPostsTheTemplatePayloadWithAuth(): void
     {
         $client = $this->client(new MockResponse((string) json_encode(['id' => 'msg_1', 'status' => 'accepted']), ['http_code' => 202]));

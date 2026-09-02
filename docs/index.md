@@ -51,7 +51,9 @@ test mode and a `key_live_…` key in production.
 
 Every request also carries the SDK version — `User-Agent: pufferpost-php/<version>` and
 `X-Client-Version: <version>` (from `Client::VERSION`) — so the API can see which client made the
-call. The Symfony transport sends these too, since it wraps this client.
+call. Pass `integration: 'name/version'` to the constructor to prepend a wrapping integration ahead
+of the SDK in the User-Agent. The Symfony transport does exactly this, so a request sent through it
+reads `User-Agent: pufferpost-symfony/<version> pufferpost-php/<version>`.
 
 ## Guides
 

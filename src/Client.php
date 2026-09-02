@@ -28,14 +28,22 @@ final class Client
 
     private readonly HttpClientInterface $httpClient;
     private readonly string $baseUrl;
+    private readonly string $userAgent;
 
+    /**
+     * @param ?string $integration a wrapping integration's `name/version` (e.g. the Symfony
+     *                             transport), prepended to the User-Agent ahead of this SDK
+     */
     public function __construct(
         private readonly string $apiKey,
         string $baseUrl = self::DEFAULT_BASE_URL,
         ?HttpClientInterface $httpClient = null,
+        ?string $integration = null,
     ) {
         $this->baseUrl = rtrim($baseUrl, '/');
         $this->httpClient = $httpClient ?? HttpClient::create();
+        $sdk = 'pufferpost-php/'.self::VERSION;
+        $this->userAgent = null !== $integration ? $integration.' '.$sdk : $sdk;
     }
 
     public function send(Email $email, ?string $idempotencyKey = null): SendResult
@@ -76,7 +84,7 @@ final class Client
     {
         $options = ['headers' => $headers + [
             'Authorization' => 'Bearer '.$this->apiKey,
-            'User-Agent' => 'pufferpost-php/'.self::VERSION,
+            'User-Agent' => $this->userAgent,
             'X-Client-Version' => self::VERSION,
         ]];
         if (null !== $body) {

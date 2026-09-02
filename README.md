@@ -121,5 +121,5 @@ through this API — see the companion `mailer-symfony` package.
 Inject a `Symfony\Component\HttpClient\MockHttpClient` to test without network calls:
 
 ```php
-$client = new Client('key_test_…', 'https://api.pufferpost.com', $mockHttpClient);
+$client = new Client('key_test_…', 'https://pufferpost.com', $mockHttpClient);
 ```

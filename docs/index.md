@@ -41,7 +41,7 @@ echo $result->status;  // accepted
 ```php
 new Client(
     apiKey: 'key_live_…',
-    baseUrl: 'https://api.pufferpost.com',   // default; override for your region/host
+    baseUrl: 'https://pufferpost.com',   // default; override for your region/host
     httpClient: null,                   // inject a Symfony HttpClient (e.g. MockHttpClient) for tests
 );
 ```

@@ -25,7 +25,7 @@ final class Client
     public const VERSION = '0.1.0';
 
     /** The API endpoint used when none is configured; also the fallback for wrapping integrations. */
-    public const DEFAULT_BASE_URL = 'https://api.pufferpost.com';
+    public const DEFAULT_BASE_URL = 'https://pufferpost.com';
 
     private readonly HttpClientInterface $httpClient;
     private readonly string $baseUrl;

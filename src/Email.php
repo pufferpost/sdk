@@ -34,6 +34,7 @@ final readonly class Email
         public ?string $timezone = null,
         public ?string $subject = null,
         public ?string $html = null,
+        public ?string $text = null,
         public array $bcc = [],
         public array $headers = [],
         public array $attachments = [],
@@ -88,6 +89,9 @@ final readonly class Email
         }
         if (null !== $this->html) {
             $payload['html'] = $this->html;
+        }
+        if (null !== $this->text) {
+            $payload['text'] = $this->text;
         }
         if ([] !== $this->bcc) {
             $payload['bcc'] = $this->bcc;

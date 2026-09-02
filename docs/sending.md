@@ -26,7 +26,7 @@ $client->send(Email::fromTemplateId(
 
 ## Inline send (no template)
 
-Deliver a subject and HTML body as-is:
+Deliver a subject and body as-is:
 
 ```php
 $client->send(Email::inline(
@@ -34,6 +34,19 @@ $client->send(Email::inline(
     to: 'jane@example.com',
     subject: 'Your receipt',
     html: '<h1>Thanks!</h1>',
+));
+```
+
+Pass `text` alongside `html` to send a plain-text alternative part, or on its own for a
+text-only message:
+
+```php
+$client->send(new Email(
+    from: 'no-reply@acme.com',
+    to: 'jane@example.com',
+    subject: 'Your receipt',
+    html: '<h1>Thanks!</h1>',
+    text: 'Thanks!',
 ));
 ```
 
@@ -59,6 +72,7 @@ $email = new Email(
     timezone: 'Europe/Amsterdam',         // recipient timezone for date rendering
     subject: null,                        // inline content — omit when using a template
     html: null,
+    text: null,                           // plain-text alternative, or the whole body on its own
     bcc: ['audit@acme.com'],
     headers: ['X-Order' => 'o_9'],        // allow-listed custom headers (X- names)
     attachments: [Attachment::fromContents('receipt.pdf', 'application/pdf', $pdfBytes)],

@@ -49,6 +49,10 @@ new Client(
 The API key is sent as `Authorization: Bearer …` on every request. Use a `key_test_…` key against
 test mode and a `key_live_…` key in production.
 
+Every request also carries the SDK version — `User-Agent: pufferpost-php/<version>` and
+`X-Client-Version: <version>` (from `Client::VERSION`) — so the API can see which client made the
+call. The Symfony transport sends these too, since it wraps this client.
+
 ## Guides
 
 - [Sending email](sending.md) — templated, inline, attachments, cc/bcc, idempotency, i18n

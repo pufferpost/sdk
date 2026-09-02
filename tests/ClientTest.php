@@ -49,6 +49,16 @@ final class ClientTest extends TestCase
         return array_values(array_map(strval(...), $headers));
     }
 
+    public function testSendsTheClientVersionOnEveryRequest(): void
+    {
+        $client = $this->client(new MockResponse((string) json_encode(['id' => 'msg_1', 'status' => 'accepted']), ['http_code' => 202]));
+
+        $client->send($this->email());
+
+        self::assertContains('User-Agent: pufferpost-php/'.Client::VERSION, $this->sentHeaders());
+        self::assertContains('X-Client-Version: '.Client::VERSION, $this->sentHeaders());
+    }
+
     public function testSendPostsTheTemplatePayloadWithAuth(): void
     {
         $client = $this->client(new MockResponse((string) json_encode(['id' => 'msg_1', 'status' => 'accepted']), ['http_code' => 202]));

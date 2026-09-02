@@ -18,6 +18,12 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  */
 final class Client
 {
+    /**
+     * This SDK's version, sent on every request (User-Agent + X-Client-Version) so the API can see
+     * which client made the call. Keep in step with the Composer package tag.
+     */
+    public const VERSION = '0.1.0';
+
     private const DEFAULT_BASE_URL = 'https://api.mailer.eu';
 
     private readonly HttpClientInterface $httpClient;
@@ -68,7 +74,11 @@ final class Client
      */
     private function request(string $method, string $path, array $headers, ?array $body): array
     {
-        $options = ['headers' => $headers + ['Authorization' => 'Bearer '.$this->apiKey]];
+        $options = ['headers' => $headers + [
+            'Authorization' => 'Bearer '.$this->apiKey,
+            'User-Agent' => 'pufferpost-php/'.self::VERSION,
+            'X-Client-Version' => self::VERSION,
+        ]];
         if (null !== $body) {
             $options['body'] = json_encode($body, \JSON_THROW_ON_ERROR);
         }

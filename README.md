@@ -2,6 +2,8 @@
 
 Framework-agnostic PHP SDK for the EU-first transactional email API (ADR-0037). MIT-licensed.
 
+**Full documentation:** [`docs/`](docs/index.md) — sending, batch, messages, error handling, testing.
+
 ## Install
 
 ```bash

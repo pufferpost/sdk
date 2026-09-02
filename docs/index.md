@@ -1,6 +1,6 @@
 # PufferPost PHP SDK
 
-A framework-agnostic PHP client for the PufferPost transactional email API (ADR-0037). MIT-licensed.
+A framework-agnostic PHP client for the PufferPost transactional email API. MIT-licensed.
 
 - **Send** single or batch messages — templated (rendered server-side) or inline.
 - **Retrieve** a message by id.
@@ -41,7 +41,7 @@ echo $result->status;  // accepted
 ```php
 new Client(
     apiKey: 'key_live_…',
-    baseUrl: 'https://api.mailer.eu',   // default; override for your region/host
+    baseUrl: 'https://api.pufferpost.com',   // default; override for your region/host
     httpClient: null,                   // inject a Symfony HttpClient (e.g. MockHttpClient) for tests
 );
 ```

@@ -11,7 +11,7 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * A typed client for the transactional email API (ADR-0037). Bearer-authenticated; every error
+ * A typed client for the transactional email API. Bearer-authenticated; every error
  * status is mapped to a dedicated {@see ApiException} subclass, and network failures to a
  * {@see TransportException}. Inject any PSR-friendly Symfony HttpClient (e.g. MockHttpClient in
  * tests); one is created by default.
@@ -25,7 +25,7 @@ final class Client
     public const VERSION = '0.1.0';
 
     /** The API endpoint used when none is configured; also the fallback for wrapping integrations. */
-    public const DEFAULT_BASE_URL = 'https://api.mailer.eu';
+    public const DEFAULT_BASE_URL = 'https://api.pufferpost.com';
 
     private readonly HttpClientInterface $httpClient;
     private readonly string $baseUrl;
@@ -58,7 +58,7 @@ final class Client
     }
 
     /**
-     * Send up to 100 messages in one call (ADR-0031). Each is accepted or rejected independently;
+     * Send up to 100 messages in one call. Each is accepted or rejected independently;
      * the returned {@see BatchResult} carries a per-item outcome.
      *
      * @param list<Email> $emails

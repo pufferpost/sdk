@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PufferPost\Sdk;
 
 /**
- * One inline attachment on a send (ADR-0005). `content` is standard base64; the API caps the
+ * One inline attachment on a send. `content` is standard base64; the API caps the
  * combined size of a message's attachments. Build from raw bytes with {@see self::fromContents()},
  * or pass already-encoded base64 to the constructor.
  */

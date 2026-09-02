@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PufferPost\Sdk;
 
 /**
- * The result of a batch send (ADR-0031): one {@see BatchItemResult} per submitted message, in
+ * The result of a batch send: one {@see BatchItemResult} per submitted message, in
  * order. A batch succeeds as a whole even when individual items are rejected.
  */
 final readonly class BatchResult

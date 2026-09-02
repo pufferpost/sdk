@@ -1,6 +1,6 @@
 # mailer-php
 
-Framework-agnostic PHP SDK for the EU-first transactional email API (ADR-0037). MIT-licensed.
+Framework-agnostic PHP SDK for the transactional email API. MIT-licensed.
 
 **Full documentation:** [`docs/`](docs/index.md) — sending, batch, messages, error handling, testing.
 
@@ -121,5 +121,5 @@ through this API — see the companion `mailer-symfony` package.
 Inject a `Symfony\Component\HttpClient\MockHttpClient` to test without network calls:
 
 ```php
-$client = new Client('key_test_…', 'https://api.pufferpost.eu', $mockHttpClient);
+$client = new Client('key_test_…', 'https://api.pufferpost.com', $mockHttpClient);
 ```

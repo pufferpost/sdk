@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace PufferPost\Sdk;
 
 /**
- * A transactional email for POST /v1/messages. Reference the template by `templateId` (the stable
- * `tpl_…` id); `data` renders it. Optional: `metadata` (opaque key/values echoed back), `replyTo`,
- * `cc`, an `unsubscribeGroup`, and per-send `locale` / `timezone`.
+ * A transactional email for POST /v1/messages. Send it one of two ways (never both): reference a
+ * template by `templateId` (the stable `tpl_…` id) with `data` to render it, or provide inline
+ * `subject` + `html` for a template-less send. Optional either way: `metadata` (opaque key/values
+ * echoed back), `replyTo`, `cc`, `bcc`, custom `headers`, `attachments`, an `unsubscribeGroup`, and
+ * per-send `locale` / `timezone`.
  */
 final readonly class Email
 {
@@ -15,6 +17,9 @@ final readonly class Email
      * @param array<string, mixed>  $data
      * @param array<string, string> $metadata
      * @param list<string>          $cc
+     * @param list<string>          $bcc
+     * @param array<string, string> $headers
+     * @param list<Attachment>      $attachments
      */
     public function __construct(
         public string $from,
@@ -27,6 +32,11 @@ final readonly class Email
         public ?string $unsubscribeGroup = null,
         public ?string $locale = null,
         public ?string $timezone = null,
+        public ?string $subject = null,
+        public ?string $html = null,
+        public array $bcc = [],
+        public array $headers = [],
+        public array $attachments = [],
     ) {
     }
 
@@ -37,6 +47,14 @@ final readonly class Email
     public static function fromTemplateId(string $from, string $to, string $templateId, array $data = [], array $metadata = []): self
     {
         return new self($from, $to, $templateId, $data, $metadata);
+    }
+
+    /**
+     * A template-less send: the API delivers `subject` + `html` verbatim (no rendering).
+     */
+    public static function inline(string $from, string $to, string $subject, string $html): self
+    {
+        return new self($from, $to, subject: $subject, html: $html);
     }
 
     /**
@@ -64,6 +82,21 @@ final readonly class Email
         }
         if (null !== $this->timezone) {
             $payload['timezone'] = $this->timezone;
+        }
+        if (null !== $this->subject) {
+            $payload['subject'] = $this->subject;
+        }
+        if (null !== $this->html) {
+            $payload['html'] = $this->html;
+        }
+        if ([] !== $this->bcc) {
+            $payload['bcc'] = $this->bcc;
+        }
+        if ([] !== $this->headers) {
+            $payload['headers'] = $this->headers;
+        }
+        if ([] !== $this->attachments) {
+            $payload['attachments'] = array_map(static fn (Attachment $a): array => $a->toArray(), $this->attachments);
         }
 
         return $payload;

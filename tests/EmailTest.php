@@ -5,10 +5,60 @@ declare(strict_types=1);
 namespace PufferPost\Sdk\Tests;
 
 use PHPUnit\Framework\TestCase;
+use PufferPost\Sdk\Attachment;
 use PufferPost\Sdk\Email;
 
 final class EmailTest extends TestCase
 {
+    public function testInlineBuildsATemplatelessSendWithSubjectAndHtml(): void
+    {
+        $email = Email::inline('a@x.com', 'b@y.com', 'Welcome', '<p>Hi</p>');
+
+        self::assertNull($email->templateId);
+        self::assertSame([
+            'from' => 'a@x.com',
+            'to' => 'b@y.com',
+            'data' => [],
+            'metadata' => [],
+            'subject' => 'Welcome',
+            'html' => '<p>Hi</p>',
+        ], $email->toArray());
+    }
+
+    public function testCarriesInlineContentAttachmentsBccAndHeaders(): void
+    {
+        $email = new Email(
+            from: 'a@x.com',
+            to: 'b@y.com',
+            subject: 'Your receipt',
+            html: '<h1>Thanks</h1>',
+            bcc: ['audit@x.com'],
+            headers: ['X-Order' => 'o_9'],
+            attachments: [new Attachment('r.pdf', 'application/pdf', 'YWJj')],
+        );
+
+        self::assertSame([
+            'from' => 'a@x.com',
+            'to' => 'b@y.com',
+            'data' => [],
+            'metadata' => [],
+            'subject' => 'Your receipt',
+            'html' => '<h1>Thanks</h1>',
+            'bcc' => ['audit@x.com'],
+            'headers' => ['X-Order' => 'o_9'],
+            'attachments' => [['filename' => 'r.pdf', 'contentType' => 'application/pdf', 'content' => 'YWJj']],
+        ], $email->toArray());
+    }
+
+    public function testInlineAndAttachmentFieldsAreOmittedUntilSet(): void
+    {
+        $bare = (new Email('a@x.com', 'b@y.com'))->toArray();
+
+        foreach (['subject', 'html', 'bcc', 'headers', 'attachments'] as $key) {
+            self::assertArrayNotHasKey($key, $bare);
+        }
+    }
+
     public function testToArrayMapsEveryField(): void
     {
         $email = new Email('a@x.com', 'b@y.com', 'tpl_123', ['k' => 'v'], ['order_id' => 'o_9']);

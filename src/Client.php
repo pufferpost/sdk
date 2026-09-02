@@ -24,7 +24,8 @@ final class Client
      */
     public const VERSION = '0.1.0';
 
-    private const DEFAULT_BASE_URL = 'https://api.mailer.eu';
+    /** The API endpoint used when none is configured; also the fallback for wrapping integrations. */
+    public const DEFAULT_BASE_URL = 'https://api.mailer.eu';
 
     private readonly HttpClientInterface $httpClient;
     private readonly string $baseUrl;

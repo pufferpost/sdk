@@ -54,7 +54,7 @@ final class Client
             $headers['Idempotency-Key'] = $idempotencyKey;
         }
 
-        return SendResult::fromArray($this->request('POST', '/v1/messages', $headers, $email->toArray()));
+        return SendResult::fromArray($this->request('POST', '/api/v1/messages', $headers, $email->toArray()));
     }
 
     /**
@@ -67,12 +67,12 @@ final class Client
     {
         $messages = array_map(static fn (Email $email): array => $email->toArray(), $emails);
 
-        return BatchResult::fromArray($this->request('POST', '/v1/messages/batch', ['Content-Type' => 'application/json'], ['messages' => $messages]));
+        return BatchResult::fromArray($this->request('POST', '/api/v1/messages/batch', ['Content-Type' => 'application/json'], ['messages' => $messages]));
     }
 
     public function getMessage(string $id): Message
     {
-        return Message::fromArray($this->request('GET', '/v1/messages/'.rawurlencode($id), [], null));
+        return Message::fromArray($this->request('GET', '/api/v1/messages/'.rawurlencode($id), [], null));
     }
 
     /**

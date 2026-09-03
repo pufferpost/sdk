@@ -83,7 +83,7 @@ final class ClientTest extends TestCase
         self::assertSame('msg_1', $result->id);
         self::assertSame('accepted', $result->status);
         self::assertSame('POST', $this->captured['method']);
-        self::assertSame('https://api.test/v1/messages', $this->captured['url']);
+        self::assertSame('https://api.test/api/v1/messages', $this->captured['url']);
         self::assertContains('Authorization: Bearer key_test_abc', $this->sentHeaders());
 
         $body = json_decode((string) $this->captured['options']['body'], true);
@@ -129,7 +129,7 @@ final class ClientTest extends TestCase
         $message = $client->getMessage('msg_42');
 
         self::assertSame('GET', $this->captured['method']);
-        self::assertSame('https://api.test/v1/messages/msg_42', $this->captured['url']);
+        self::assertSame('https://api.test/api/v1/messages/msg_42', $this->captured['url']);
         self::assertSame('msg_42', $message->id);
         self::assertSame('delivered', $message->status);
         self::assertSame('Welcome', $message->subject);
@@ -188,7 +188,7 @@ final class ClientTest extends TestCase
         $result = $client->sendBatch([$this->email(), $this->email()]);
 
         self::assertSame('POST', $this->captured['method']);
-        self::assertSame('https://api.test/v1/messages/batch', $this->captured['url']);
+        self::assertSame('https://api.test/api/v1/messages/batch', $this->captured['url']);
         self::assertCount(2, $result->results);
 
         $accepted = $result->results[0];

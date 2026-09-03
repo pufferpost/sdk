@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PufferPost\Sdk;
 
 /**
- * A transactional email for POST /v1/messages. Send it one of two ways (never both): reference a
+ * A transactional email for POST /api/v1/messages. Send it one of two ways (never both): reference a
  * template by `templateId` (the stable `tpl_…` id) with `data` to render it, or provide inline
  * `subject` + `html` for a template-less send. Optional either way: `metadata` (opaque key/values
  * echoed back), `replyTo`, `cc`, `bcc`, custom `headers`, `attachments`, an `unsubscribeGroup`, and

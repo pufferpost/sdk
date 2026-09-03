@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace PufferPost\Sdk;
 
 /**
- * A message as returned by GET /v1/messages/{id}. Mirrors the API's stable field names.
+ * A message as returned by GET /api/v1/messages/{id}. Mirrors the API's stable field names.
  */
 final readonly class Message
 {

@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-// Works both as a standalone repository (its own vendor/) and inside the monorepo, where the
-// packages share the root vendor/ instead of installing their own.
-$standalone = dirname(__DIR__).'/vendor/autoload.php';
-$monorepo = dirname(__DIR__, 3).'/vendor/autoload.php';
+// Prefer this package's own vendor/, falling back to a parent project's when it is checked out
+// inside one and shares its dependencies.
+$own = dirname(__DIR__).'/vendor/autoload.php';
+$parent = dirname(__DIR__, 3).'/vendor/autoload.php';
 
-require is_file($standalone) ? $standalone : $monorepo;
+require is_file($own) ? $own : $parent;
 
-// In the monorepo there is no installed pufferpost/sdk to autoload from, so map the namespace at
-// its source. Composer's autoloader is registered first, so this never shadows a real install.
+// When checked out in place there is no installed pufferpost/sdk to autoload from, so map the
+// namespace at its source. Composer's autoloader is registered first, so this never shadows a
+// real install.
 spl_autoload_register(static function (string $class): void {
     $prefixes = [
         'PufferPost\\Sdk\\Tests\\' => __DIR__,

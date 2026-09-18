@@ -22,7 +22,7 @@ final class Client
      * This SDK's version, sent on every request (User-Agent + X-Client-Version) so the API can see
      * which client made the call. Keep in step with the Composer package tag.
      */
-    public const VERSION = '0.1.2';
+    public const VERSION = '0.1.4';
 
     /** The API endpoint used when none is configured; also the fallback for wrapping integrations. */
     public const DEFAULT_BASE_URL = 'https://pufferpost.com';

@@ -3,6 +3,10 @@
 Send up to 100 messages in one call with `Client::sendBatch()`. The batch succeeds as a whole even
 when individual items are rejected — each item carries its own outcome, in submission order.
 
+Batch takes no idempotency key: the endpoint does not accept one, so a retried batch re-accepts
+every message in it. Where a duplicate would matter, send those messages with `send()` and a key
+each.
+
 ```php
 use PufferPost\Sdk\Client;
 use PufferPost\Sdk\Email;

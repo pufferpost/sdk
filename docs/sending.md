@@ -107,6 +107,23 @@ result; reusing it with a different payload is rejected:
 $client->send($email, idempotencyKey: 'order-1234-welcome');
 ```
 
+## Display names
+
+`from` and `to` each take a bare address or the usual form with a display name:
+
+```php
+Email::fromTemplateId(
+    from: 'Acme Padel Club <no-reply@acme.com>',
+    to: 'Jane Doe <jane@example.com>',
+    templateId: 'tpl_welcome',
+    data: ['name' => 'Jane'],
+);
+```
+
+The address is what has to match a verified sender; the name is what recipients see. Without one,
+the sender's own configured name is used. The name a message went out with comes back as
+`fromName` on [`getMessage()`](messages.md).
+
 ---
 
 Next: [Batch sending](batch.md) · [Retrieving messages](messages.md) · [Error handling](error-handling.md)

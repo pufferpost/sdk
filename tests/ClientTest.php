@@ -120,6 +120,7 @@ final class ClientTest extends TestCase
             'status' => 'delivered',
             'to' => 'jane@example.com',
             'from' => 'no-reply@acme.com',
+            'from_name' => 'Acme Receipts',
             'subject' => 'Welcome',
             'tags' => ['onboarding'],
             'created_at' => '2026-06-04T10:00:00+00:00',
@@ -133,6 +134,8 @@ final class ClientTest extends TestCase
         self::assertSame('msg_42', $message->id);
         self::assertSame('delivered', $message->status);
         self::assertSame('Welcome', $message->subject);
+        self::assertSame('no-reply@acme.com', $message->from);
+        self::assertSame('Acme Receipts', $message->fromName);
         self::assertSame(['onboarding'], $message->tags);
     }
 

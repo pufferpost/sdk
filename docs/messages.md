@@ -21,6 +21,7 @@ echo $message->subject;    // rendered subject (null for a redacted/erased messa
 | `status`    | `string`      | Latest delivery status                         |
 | `to`        | `string`      | Primary recipient                              |
 | `from`      | `string`      | Sender address                                 |
+| `fromName`  | `?string`     | Display name the recipient saw, if any         |
 | `subject`   | `?string`     | Rendered subject; `null` once erased           |
 | `tags`      | `list<string>`| Tags recorded on the message                   |
 | `createdAt` | `string`      | ISO-8601 timestamp                             |

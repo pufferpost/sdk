@@ -21,6 +21,8 @@ final readonly class Message
         public array $tags,
         public string $createdAt,
         public string $updatedAt,
+        /** The display name the message was sent under, when it carried one. */
+        public ?string $fromName = null,
     ) {
     }
 
@@ -47,6 +49,7 @@ final readonly class Message
             $tags,
             self::string($data, 'created_at'),
             self::string($data, 'updated_at'),
+            \is_string($data['from_name'] ?? null) ? $data['from_name'] : null,
         );
     }
 

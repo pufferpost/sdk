@@ -10,6 +10,10 @@ namespace PufferPost\Sdk;
  * `subject` + `html` for a template-less send. Optional either way: `metadata` (opaque key/values
  * echoed back), `replyTo`, `cc`, `bcc`, custom `headers`, `attachments`, an `unsubscribeGroup`, and
  * per-send `locale` / `timezone`.
+ *
+ * `from` and `to` each take a bare address (`jane@example.com`) or the usual form with a display
+ * name (`Jane Doe <jane@example.com>`). A display name on `from` is the one recipients see; without
+ * one the sender's configured name is used.
  */
 final readonly class Email
 {

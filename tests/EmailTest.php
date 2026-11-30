@@ -93,7 +93,7 @@ final class EmailTest extends TestCase
         // The contract: optional fields never appear in the payload unless provided.
         $bare = (new Email('a@x.com', 'b@y.com'))->toArray();
 
-        foreach (['replyTo', 'cc', 'unsubscribeGroup', 'locale', 'timezone', 'templateId'] as $key) {
+        foreach (['replyTo', 'cc', 'unsubscribeGroup', 'locale', 'timezone', 'templateId', 'transactional'] as $key) {
             self::assertArrayNotHasKey($key, $bare);
         }
     }
@@ -125,5 +125,12 @@ final class EmailTest extends TestCase
             'locale' => 'nl',
             'timezone' => 'Europe/Amsterdam',
         ], $email->toArray());
+    }
+
+    public function testATransactionalSendCarriesTheFlag(): void
+    {
+        $email = new Email('a@x.com', 'b@y.com', 'tpl_123', transactional: true);
+
+        self::assertTrue($email->toArray()['transactional']);
     }
 }

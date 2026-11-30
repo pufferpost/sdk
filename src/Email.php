@@ -8,8 +8,12 @@ namespace PufferPost\Sdk;
  * A transactional email for POST /api/v1/messages. Send it one of two ways (never both): reference a
  * template by `templateId` (the stable `tpl_…` id) with `data` to render it, or provide inline
  * `subject` + `html` for a template-less send. Optional either way: `metadata` (opaque key/values
- * echoed back), `replyTo`, `cc`, `bcc`, custom `headers`, `attachments`, an `unsubscribeGroup`, and
- * per-send `locale` / `timezone`.
+ * echoed back), `replyTo`, `cc`, `bcc`, custom `headers`, `attachments`, an `unsubscribeGroup`,
+ * per-send `locale` / `timezone`, and `transactional`.
+ *
+ * Set `transactional` to mark a transactional send (a receipt, a password reset): an unsubscribe
+ * does not block it and it carries no unsubscribe link. Bounces, spam complaints and manual
+ * suppressions still block it, and it cannot be combined with an `unsubscribeGroup`.
  *
  * `from` and `to` each take a bare address (`jane@example.com`) or the usual form with a display
  * name (`Jane Doe <jane@example.com>`). A display name on `from` is the one recipients see; without
@@ -42,6 +46,7 @@ final readonly class Email
         public array $bcc = [],
         public array $headers = [],
         public array $attachments = [],
+        public bool $transactional = false,
     ) {
     }
 
@@ -81,6 +86,9 @@ final readonly class Email
         }
         if (null !== $this->unsubscribeGroup) {
             $payload['unsubscribeGroup'] = $this->unsubscribeGroup;
+        }
+        if ($this->transactional) {
+            $payload['transactional'] = true;
         }
         if (null !== $this->locale) {
             $payload['locale'] = $this->locale;
